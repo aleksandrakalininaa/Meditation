@@ -1,0 +1,19 @@
+#!/bin/bash
+set -e
+
+echo "🚀 Запуск проекта Meditation через Docker..."
+echo ""
+
+# Проверка, что Docker работает
+if ! docker info > /dev/null 2>&1; then
+    echo "❌ Docker не запущен. Запусти Docker Desktop и попробуй снова."
+    exit 1
+fi
+
+# Сборка и запуск
+echo "📦 Сборка образа..."
+docker compose build
+
+echo ""
+echo "🐳 Запуск контейнера..."
+docker compose up "$@"
