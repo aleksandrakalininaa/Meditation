@@ -1,5 +1,6 @@
 # Виртуальное окружение
 meditation/
+med/
 .venv/
 venv/
 env/

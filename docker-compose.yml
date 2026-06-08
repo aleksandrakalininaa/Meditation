@@ -4,7 +4,11 @@ services:
   app:
     build: .
     container_name: meditation-app
+    ports:
+      - "5001:5000"
     volumes:
       - .:/app
+      - ./data:/app/data
     environment:
       - PYTHONUNBUFFERED=1
+      - SECRET_KEY=change-this-in-production

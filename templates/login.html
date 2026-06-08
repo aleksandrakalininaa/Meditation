@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENSUS — Вход</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Inter:wght@400;500&family=Poppins:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Логотип -->
+        <img
+            class="logo-img"
+            src="https://api.builder.io/api/v1/image/assets/TEMP/a4afbb1dd2044758976faf03a607a424f6621314?width=350"
+            alt="SENSUS Logo"
+        >
+        <h1 class="brand-name">SENSUS</h1>
+
+        <div class="form-card">
+            <h2 class="form-title">Вход</h2>
+
+            <!-- Сообщения об ошибках / успехе -->
+            {% if error %}
+            <div class="message message-error">{{ error }}</div>
+            {% endif %}
+            {% if success %}
+            <div class="message message-success">{{ success }}</div>
+            {% endif %}
+
+            <form action="{{ url_for('login') }}" method="POST" id="loginForm">
+                <!-- Телефон -->
+                <div class="field-group">
+                    <label class="field-label" for="phone">Телефон</label>
+                    <div class="input-wrapper">
+                        <input
+                            type="tel"
+                            id="phone"
+                            name="phone"
+                            class="field-input"
+                            placeholder="+7 (XXX) XXX-XX-XX"
+                            autocomplete="tel"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <!-- Пароль -->
+                <div class="field-group">
+                    <label class="field-label" for="password">Пароль</label>
+                    <div class="input-wrapper">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            class="field-input"
+                            placeholder="Пароль"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <!-- Кнопки -->
+                <button type="submit" class="btn btn-primary">Войти</button>
+                <a href="{{ url_for('register_page') }}" class="btn btn-secondary">Зарегистрироваться</a>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

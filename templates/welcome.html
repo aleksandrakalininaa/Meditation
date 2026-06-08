@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENSUS — Приветствие</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Inter:wght@400;500;700&family=Poppins:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="welcome-body">
+    <!-- Шапка с кнопкой Выйти -->
+    <header class="welcome-header">
+        <span class="header-user">👤 {{ user.name }}</span>
+        <a href="{{ url_for('logout') }}" class="btn-logout">Выйти</a>
+    </header>
+
+    <!-- Основной контент — заглушка -->
+    <main class="welcome-main">
+        <h1 class="welcome-title">Привет{{ ', ' + user.name if user.name else '' }}!</h1>
+        <p class="welcome-subtitle">Вы успешно вошли в систему.</p>
+    </main>
+</body>
+</html>
