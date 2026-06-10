@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENSUS — Онбординг</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Inter:wght@400;500;700&family=Poppins:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="onboarding-body">
+    <!-- Шапка -->
+    <header class="onboarding-header">
+        <div class="onboarding-header-left">
+            {% if step > 1 %}
+            <form action="{{ url_for('onboarding_step', step=step-1) }}" method="GET" style="display:inline;">
+                <button type="submit" class="onboarding-back-btn">&larr; Назад</button>
+            </form>
+            {% else %}
+            <span></span>
+            {% endif %}
+        </div>
+        <div class="onboarding-progress">
+            <span class="progress-dot {% if step >= 1 %}active{% endif %}"></span>
+            <span class="progress-dot {% if step >= 2 %}active{% endif %}"></span>
+            <span class="progress-dot {% if step >= 3 %}active{% endif %}"></span>
+        </div>
+        <div class="onboarding-header-right">
+            <form action="{{ url_for('onboarding_save') }}" method="POST">
+                <input type="hidden" name="step" value="{{ step }}">
+                <input type="hidden" name="action" value="skip">
+                <button type="submit" class="onboarding-skip-btn">Пропустить</button>
+            </form>
+        </div>
+    </header>
+
+    <!-- Контент -->
+    <main class="onboarding-main">
+        <div class="onboarding-card">
+            <!-- Шаг 1: Цели -->
+            {% if step == 1 %}
+            <h2 class="onboarding-question">Чем мы можем помочь?</h2>
+            <p class="onboarding-hint">Выберите одну или несколько целей</p>
+
+            <form id="onboardingForm1" action="{{ url_for('onboarding_save') }}" method="POST">
+                <input type="hidden" name="step" value="1">
+                <div class="onboarding-options" data-multi="true">
+                    {% for goal in goal_options %}
+                    <label class="onboarding-option">
+                        <input type="checkbox" name="goals" value="{{ goal }}" class="onboarding-checkbox"
+                               {% if goal in onboarding.goals %}checked{% endif %}>
+                        <span class="option-label">{{ goal }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <button type="submit" id="step1NextBtn" class="btn btn-primary onboarding-next-btn" disabled>
+                    Далее
+                </button>
+            </form>
+            {% endif %}
+
+            <!-- Шаг 2: Опыт -->
+            {% if step == 2 %}
+            <h2 class="onboarding-question">Что лучше всего описывает ваш опыт медитации?</h2>
+
+            <form id="onboardingForm2" action="{{ url_for('onboarding_save') }}" method="POST">
+                <input type="hidden" name="step" value="2">
+                <div class="onboarding-options" data-multi="false">
+                    {% for exp in experience_options %}
+                    <label class="onboarding-option">
+                        <input type="radio" name="experience" value="{{ exp }}" class="onboarding-radio"
+                               {% if onboarding.experience == exp %}checked{% endif %}>
+                        <span class="option-label">{{ exp }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </form>
+            {% endif %}
+
+            <!-- Шаг 3: Время -->
+            {% if step == 3 %}
+            <h2 class="onboarding-question">Сколько времени Вы планируете уделять в день медитациям?</h2>
+
+            <form id="onboardingForm3" action="{{ url_for('onboarding_save') }}" method="POST">
+                <input type="hidden" name="step" value="3">
+                <div class="onboarding-options" data-multi="false">
+                    {% for time in time_options %}
+                    <label class="onboarding-option">
+                        <input type="radio" name="time" value="{{ time }}" class="onboarding-radio"
+                               {% if onboarding.time == time %}checked{% endif %}>
+                        <span class="option-label">{{ time }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </form>
+            {% endif %}
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -324,6 +324,186 @@ form {
 }
 
 /* ============================================================
+   Onboarding
+   ============================================================ */
+
+.onboarding-body {
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+}
+
+/* --- Header --- */
+.onboarding-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 32px;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+}
+
+.onboarding-header-left {
+  width: 100px;
+}
+
+.onboarding-header-right {
+  width: 120px;
+  text-align: right;
+}
+
+.onboarding-back-btn {
+  background: none;
+  border: none;
+  color: var(--grey1);
+  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 8px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.onboarding-back-btn:hover {
+  background: var(--btn-bg);
+  color: var(--black1);
+}
+
+.onboarding-skip-btn {
+  background: none;
+  border: none;
+  color: var(--grey1);
+  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 8px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.onboarding-skip-btn:hover {
+  background: var(--btn-bg);
+  color: var(--black1);
+}
+
+/* --- Progress dots --- */
+.onboarding-progress {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.progress-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+
+.progress-dot.active {
+  background: var(--accent);
+  transform: scale(1.2);
+}
+
+/* --- Main --- */
+.onboarding-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.onboarding-card {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.onboarding-question {
+  color: var(--secondary-grey-900);
+  font-family: 'DM Sans', -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 42px;
+  letter-spacing: -0.68px;
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.onboarding-hint {
+  color: var(--grey1);
+  font-family: 'Inter', -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+/* --- Options --- */
+.onboarding-options {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.onboarding-option {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 13px 20px;
+  background: var(--accent);
+  border-radius: 70px;
+  cursor: pointer;
+  transition: background 0.2s ease, opacity 0.2s ease;
+  position: relative;
+}
+
+.onboarding-option:hover {
+  background: #3714d9;
+}
+
+.onboarding-option input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.onboarding-option .option-label {
+  width: 100%;
+  color: var(--white);
+  text-align: center;
+  font-family: 'DM Sans', -apple-system, Roboto, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 22px;
+}
+
+/* Выбранный вариант */
+.onboarding-option:has(input:checked) {
+  background: #2a0fab;
+  box-shadow: 0 0 0 3px rgba(67, 24, 255, 0.3);
+}
+
+/* --- Next button (Step 1) --- */
+.onboarding-next-btn {
+  margin-top: 32px;
+}
+
+.onboarding-next-btn:disabled {
+  background: var(--btn-bg);
+  color: var(--grey1);
+  cursor: not-allowed;
+}
+
+/* ============================================================
    Responsive
    ============================================================ */
 
@@ -358,5 +538,26 @@ form {
 
   .welcome-title {
     font-size: clamp(28px, 8vw, 48px);
+  }
+
+  .onboarding-header {
+    padding: 12px 16px;
+  }
+
+  .onboarding-header-left {
+    width: 60px;
+  }
+
+  .onboarding-header-right {
+    width: 80px;
+  }
+
+  .onboarding-question {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .onboarding-option .option-label {
+    font-size: 13px;
   }
 }

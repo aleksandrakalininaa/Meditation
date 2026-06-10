@@ -132,6 +132,12 @@ def register():
         "name": name,
         "phone": normalized_phone,
         "password": password,  # В реальном проекте — хеширование!
+        "onboarding": {
+            "completed": False,
+            "goals": [],
+            "experience": "",
+            "time": "",
+        },
     }
     save_users(users)
 
@@ -168,6 +174,12 @@ def login():
 
     # Успешный вход
     session["user"] = {"name": user["name"], "phone": user["phone"]}
+
+    # Проверяем, пройден ли онбординг
+    onboarding = user.get("onboarding", {})
+    if not onboarding.get("completed", False):
+        return redirect(url_for("onboarding_step", step=1))
+
     return redirect(url_for("welcome"))
 
 
@@ -185,6 +197,127 @@ def logout():
     """Выход из системы."""
     session.pop("user", None)
     return redirect(url_for("index"))
+
+
+
+
+# --- Онбординг ---
+
+ONBOARDING_STEPS = 3
+
+GOAL_OPTIONS = [
+    "Улучшить сон",
+    "Уменьшить стресс или беспокойство",
+    "Медитация",
+    "Духовность",
+    "Что-то другое",
+]
+
+EXPERIENCE_OPTIONS = [
+    "Я новичок",
+    "Я медитировал несколько раз",
+    "Я много медитирую",
+]
+
+TIME_OPTIONS = [
+    "Менее 5 минут",
+    "5-10 минут",
+    "10-15 минут",
+    "15-30 минут",
+    "Больше 30 минут",
+]
+
+
+@app.route("/onboarding/<int:step>")
+def onboarding_step(step):
+    """Экран онбординга (шаг 1, 2 или 3)."""
+    user = session.get("user")
+    if not user:
+        return redirect(url_for("index", error="Сначала войдите в систему."))
+
+    users = load_users()
+    user_data = users.get(user["phone"])
+    if not user_data:
+        return redirect(url_for("logout"))
+
+    onboarding = user_data.get("onboarding", {})
+
+    # Если онбординг уже пройден — сразу на главную
+    if onboarding.get("completed", False):
+        return redirect(url_for("welcome"))
+
+    if step not in (1, 2, 3):
+        return redirect(url_for("onboarding_step", step=1))
+
+    return render_template(
+        "onboarding.html",
+        step=step,
+        user=user,
+        goal_options=GOAL_OPTIONS,
+        experience_options=EXPERIENCE_OPTIONS,
+        time_options=TIME_OPTIONS,
+        onboarding=onboarding,
+    )
+
+
+@app.route("/onboarding/save", methods=["POST"])
+def onboarding_save():
+    """Сохранение ответов онбординга."""
+    user = session.get("user")
+    if not user:
+        return redirect(url_for("index"))
+
+    users = load_users()
+    user_data = users.get(user["phone"])
+    if not user_data:
+        return redirect(url_for("logout"))
+
+    step = request.form.get("step", type=int)
+    action = request.form.get("action", "next")
+
+    onboarding = user_data.get("onboarding", {})
+    if "goals" not in onboarding:
+        onboarding["goals"] = []
+    if "experience" not in onboarding:
+        onboarding["experience"] = ""
+    if "time" not in onboarding:
+        onboarding["time"] = ""
+
+    # Обработка пропуска
+    if action == "skip":
+        onboarding["completed"] = True
+        user_data["onboarding"] = onboarding
+        save_users(users)
+        return redirect(url_for("welcome"))
+
+    # Шаг 1: цели (множественный выбор)
+    if step == 1:
+        goals = request.form.getlist("goals")
+        if not goals:
+            return redirect(url_for("onboarding_step", step=1))
+        onboarding["goals"] = goals
+        return redirect(url_for("onboarding_step", step=2))
+
+    # Шаг 2: опыт (один вариант)
+    if step == 2:
+        experience = request.form.get("experience", "")
+        if not experience:
+            return redirect(url_for("onboarding_step", step=2))
+        onboarding["experience"] = experience
+        return redirect(url_for("onboarding_step", step=3))
+
+    # Шаг 3: время (один вариант)
+    if step == 3:
+        time_choice = request.form.get("time", "")
+        if not time_choice:
+            return redirect(url_for("onboarding_step", step=3))
+        onboarding["time"] = time_choice
+        onboarding["completed"] = True
+        user_data["onboarding"] = onboarding
+        save_users(users)
+        return redirect(url_for("welcome"))
+
+    return redirect(url_for("onboarding_step", step=1))
 
 
 if __name__ == "__main__":

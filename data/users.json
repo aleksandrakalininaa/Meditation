@@ -12,6 +12,34 @@
   "+7 (922) 876-88-22": {
     "name": "саша",
     "phone": "+7 (922) 876-88-22",
-    "password": "My9-QpZ-9B2-uH4"
+    "password": "My9-QpZ-9B2-uH4",
+    "onboarding": {
+      "goals": [],
+      "experience": "",
+      "time": "10-15 минут",
+      "completed": true
+    }
+  },
+  "+7 (999) 555-55-55": {
+    "name": "Olga",
+    "phone": "+7 (999) 555-55-55",
+    "password": "123456",
+    "onboarding": {
+      "completed": true,
+      "goals": [],
+      "experience": "",
+      "time": "5-10 минут"
+    }
+  },
+  "+7 (932) 531-87-11": {
+    "name": "Александра",
+    "phone": "+7 (932) 531-87-11",
+    "password": "MzJ-Eac-jzs-u64",
+    "onboarding": {
+      "completed": true,
+      "goals": [],
+      "experience": "",
+      "time": "Больше 30 минут"
+    }
   }
 }

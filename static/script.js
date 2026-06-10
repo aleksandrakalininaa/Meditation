@@ -215,4 +215,52 @@
       });
     }
   });
+
+  // --- Онбординг: логика ---
+
+  // Шаг 1: активация кнопки «Далее» при выборе хотя бы одной цели
+  var onboardingForm1 = document.getElementById('onboardingForm1');
+  if (onboardingForm1) {
+    var checkboxes = onboardingForm1.querySelectorAll('.onboarding-checkbox');
+    var nextBtn = document.getElementById('step1NextBtn');
+
+    function updateNextBtn() {
+      var anyChecked = false;
+      checkboxes.forEach(function (cb) {
+        if (cb.checked) anyChecked = true;
+      });
+      if (nextBtn) {
+        nextBtn.disabled = !anyChecked;
+      }
+    }
+
+    checkboxes.forEach(function (cb) {
+      cb.addEventListener('change', updateNextBtn);
+    });
+
+    // Инициализация при загрузке
+    updateNextBtn();
+  }
+
+  // Шаг 2: автосабмит при выборе радио
+  var onboardingForm2 = document.getElementById('onboardingForm2');
+  if (onboardingForm2) {
+    var radios2 = onboardingForm2.querySelectorAll('.onboarding-radio');
+    radios2.forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        onboardingForm2.submit();
+      });
+    });
+  }
+
+  // Шаг 3: автосабмит при выборе радио
+  var onboardingForm3 = document.getElementById('onboardingForm3');
+  if (onboardingForm3) {
+    var radios3 = onboardingForm3.querySelectorAll('.onboarding-radio');
+    radios3.forEach(function (radio) {
+      radio.addEventListener('change', function () {
+        onboardingForm3.submit();
+      });
+    });
+  }
 })();
