@@ -50,11 +50,16 @@ body {
 }
 
 /* --- Logo --- */
-.logo-img {
-  width: 175px;
-  height: 155px;
-  object-fit: contain;
+.logo-icon {
+  width: 140px;
+  height: 140px;
   margin-bottom: 20px;
+}
+
+.logo-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .brand-name {
@@ -327,9 +332,9 @@ form {
     padding: 24px 16px;
   }
 
-  .logo-img {
-    width: 120px;
-    height: 106px;
+  .logo-icon {
+    width: 100px;
+    height: 100px;
   }
 
   .brand-name {
