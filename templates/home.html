@@ -13,16 +13,83 @@
     {% include 'sidebar.html' %}
     <main class="app-main">
         <h1 class="page-heading">Время для медитации - сейчас!</h1>
-        <div class="daily-card">
-            <div class="daily-card-title">Ежедневные медитации</div>
-            <div class="daily-card-streak">
-                <span class="streak-number">8</span>
+
+        <!-- Карточка ежедневной серии -->
+        <div class="home-top-row">
+            <div class="daily-card">
+                <div class="daily-card-title">Ежедневные медитации</div>
+                <div class="daily-card-streak">
+                    <span class="streak-number">8</span>
+                </div>
+                <div class="daily-card-subtitle">дней подряд</div>
+                <a href="{{ url_for('category_view', category_id='daily') }}" class="btn btn-primary daily-btn">
+                    Прослушать медитацию
+                </a>
             </div>
-            <div class="daily-card-subtitle">дней подряд</div>
-            <a href="{{ url_for('category_view', category_id='daily') }}" class="btn btn-primary daily-btn">
-                Прослушать медитацию
-            </a>
+
+            <div class="home-stats">
+                <a href="{{ url_for('categories') }}" class="stat-card stat-card-link">
+                    <span class="stat-icon">🧘</span>
+                    <span class="stat-number">{{ total_meditations }}</span>
+                    <span class="stat-label">Медитаций</span>
+                </a>
+                <a href="{{ url_for('categories') }}" class="stat-card stat-card-link">
+                    <span class="stat-icon">📂</span>
+                    <span class="stat-number">{{ categories|length }}</span>
+                    <span class="stat-label">Категорий</span>
+                </a>
+                <a href="{{ url_for('favorites_view') }}" class="stat-card stat-card-link">
+                    <span class="stat-icon">❤</span>
+                    <span class="stat-number">{{ favorites|length }}</span>
+                    <span class="stat-label">В избранном</span>
+                </a>
+            </div>
         </div>
+
+        <!-- Совет дня — на главном плане -->
+        <section class="home-section">
+            <div class="tip-card tip-card-featured">
+                <span class="tip-icon">💡</span>
+                <p class="tip-text">Медитация — это не остановка мыслей, а умение наблюдать их без осуждения. Всего 5 минут ежедневной практики могут изменить ваше восприятие стресса.</p>
+            </div>
+        </section>
+
+        <!-- Рекомендации на основе целей -->
+        {% if recommended %}
+        <section class="home-section">
+            <h2 class="section-title">Рекомендовано для вас</h2>
+            <div class="home-meditation-row">
+                {% for m in recommended %}
+                <a href="{{ url_for('meditation_view', meditation_id=m.id) }}" class="home-meditation-card">
+                    <span class="hmc-title">{{ m.title }}</span>
+                    <span class="hmc-duration">⏱ {{ m.duration }}</span>
+                    <span class="hmc-desc">{{ m.description[:80] }}{% if m.description|length > 80 %}...{% endif %}</span>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- Быстрый доступ к категориям -->
+        <section class="home-section">
+            <h2 class="section-title">Быстрый доступ</h2>
+            <div class="quick-categories">
+                {% for cat in quick_categories %}
+                <a href="{{ url_for('category_view', category_id=cat.id) }}" class="quick-cat-card">
+                    <span class="quick-cat-icon">
+                        {% if cat.icon == 'sun' %}☀{% elif cat.icon == 'moon' %}🌙{% elif cat.icon == 'leaf' %}🍃{% elif cat.icon == 'target' %}🎯{% elif cat.icon == 'coffee' %}☕{% elif cat.icon == 'heart' %}❤{% else %}🧘{% endif %}
+                    </span>
+                    <div class="quick-cat-info">
+                        <span class="quick-cat-name">{{ cat.name }}</span>
+                        <span class="quick-cat-count">
+                            {% set count = meditations|selectattr('category_id', 'equalto', cat.id)|list|length %}
+                            {{ count }} медитаций
+                        </span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
     </main>
     {% include 'player.html' %}
     <script src="{{ url_for('static', filename='script.js') }}"></script>

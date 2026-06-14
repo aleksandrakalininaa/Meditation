@@ -206,14 +206,42 @@ def home():
     users = load_users()
     user_data = users.get(user["phone"], {})
     favorites = user_data.get("favorites", [])
+    onboarding = user_data.get("onboarding", {})
     meditations_data = load_meditations()
+
+    # Рекомендации на основе целей онбординга
+    recommended = []
+    goals = onboarding.get("goals", [])
+    goal_to_category = {
+        "Улучшить сон": "sleep",
+        "Уменьшить стресс или беспокойство": "stress",
+        "Медитация": "daily",
+        "Духовность": "body",
+    }
+    for goal in goals:
+        cat_id = goal_to_category.get(goal)
+        if cat_id:
+            for m in meditations_data.get("meditations", []):
+                if m["category_id"] == cat_id and m["id"] not in [r["id"] for r in recommended]:
+                    recommended.append(m)
+                    break
+        if len(recommended) >= 3:
+            break
+
+    # Последние 3 категории для быстрого доступа
+    categories = meditations_data.get("categories", [])
+    quick_categories = categories[:4]
 
     return render_template(
         "home.html",
         user=user,
         favorites=favorites,
-        categories=meditations_data.get("categories", []),
+        categories=categories,
         meditations=meditations_data.get("meditations", []),
+        recommended=recommended,
+        goals=goals,
+        quick_categories=quick_categories,
+        total_meditations=len(meditations_data.get("meditations", [])),
     )
 
 
