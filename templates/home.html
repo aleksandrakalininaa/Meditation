@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENSUS — Главная</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@400;500;700&family=Poppins:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="app-body">
+    {% include 'sidebar.html' %}
+    <main class="app-main">
+        <h1 class="page-heading">Время для медитации - сейчас!</h1>
+        <div class="daily-card">
+            <div class="daily-card-title">Ежедневные медитации</div>
+            <div class="daily-card-streak">
+                <span class="streak-number">8</span>
+            </div>
+            <div class="daily-card-subtitle">дней подряд</div>
+            <a href="{{ url_for('category_view', category_id='daily') }}" class="btn btn-primary daily-btn">
+                Прослушать медитацию
+            </a>
+        </div>
+    </main>
+    {% include 'player.html' %}
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

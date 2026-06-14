@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENSUS — Категории</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@400;500;700&family=Poppins:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="app-body">
+    {% include 'sidebar.html' %}
+    <main class="app-main">
+        <h1 class="page-heading">Медитации</h1>
+        <div class="categories-grid">
+            {% for cat in categories %}
+            <a href="{{ url_for('category_view', category_id=cat.id) }}" class="category-card">
+                <span class="category-icon">
+                    {% if cat.icon == 'sun' %}☀{% elif cat.icon == 'moon' %}🌙{% elif cat.icon == 'leaf' %}🍃{% elif cat.icon == 'target' %}🎯{% elif cat.icon == 'coffee' %}☕{% elif cat.icon == 'heart' %}❤{% else %}🧘{% endif %}
+                </span>
+                <span class="category-name">{{ cat.name }}</span>
+                <span class="category-desc">{{ cat.description }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </main>
+    {% include 'player.html' %}
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

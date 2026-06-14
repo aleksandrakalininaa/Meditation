@@ -10,8 +10,20 @@ app.secret_key = os.environ.get("SECRET_KEY", "meditation-secret-key-change-in-p
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 USERS_FILE = os.path.join(DATA_DIR, "users.json")
+MEDITATIONS_FILE = os.path.join(DATA_DIR, "meditations.json")
 
 os.makedirs(DATA_DIR, exist_ok=True)
+
+
+def load_meditations() -> dict:
+    """Загружает данные медитаций из JSON-файла."""
+    if not os.path.exists(MEDITATIONS_FILE):
+        return {"categories": [], "meditations": []}
+    with open(MEDITATIONS_FILE, "r", encoding="utf-8") as f:
+        try:
+            return json.load(f)
+        except json.JSONDecodeError:
+            return {"categories": [], "meditations": []}
 
 
 def load_users() -> dict:
@@ -132,6 +144,7 @@ def register():
         "name": name,
         "phone": normalized_phone,
         "password": password,  # В реальном проекте — хеширование!
+        "favorites": [],
         "onboarding": {
             "completed": False,
             "goals": [],
@@ -180,16 +193,172 @@ def login():
     if not onboarding.get("completed", False):
         return redirect(url_for("onboarding_step", step=1))
 
-    return redirect(url_for("welcome"))
+    return redirect(url_for("home"))
 
 
-@app.route("/welcome")
-def welcome():
-    """Экран приветствия (защищённый)."""
+@app.route("/home")
+def home():
+    """Главный экран приложения (защищённый)."""
     user = session.get("user")
     if not user:
         return redirect(url_for("index", error="Сначала войдите в систему."))
-    return render_template("welcome.html", user=user)
+
+    users = load_users()
+    user_data = users.get(user["phone"], {})
+    favorites = user_data.get("favorites", [])
+    meditations_data = load_meditations()
+
+    return render_template(
+        "home.html",
+        user=user,
+        favorites=favorites,
+        categories=meditations_data.get("categories", []),
+        meditations=meditations_data.get("meditations", []),
+    )
+
+
+@app.route("/categories")
+def categories():
+    """Список категорий медитаций."""
+    user = session.get("user")
+    if not user:
+        return redirect(url_for("index", error="Сначала войдите в систему."))
+
+    users = load_users()
+    user_data = users.get(user["phone"], {})
+    favorites = user_data.get("favorites", [])
+    meditations_data = load_meditations()
+
+    return render_template(
+        "categories.html",
+        user=user,
+        favorites=favorites,
+        categories=meditations_data.get("categories", []),
+        meditations=meditations_data.get("meditations", []),
+    )
+
+
+@app.route("/category/<category_id>")
+def category_view(category_id):
+    """Список медитаций в категории."""
+    user = session.get("user")
+    if not user:
+        return redirect(url_for("index", error="Сначала войдите в систему."))
+
+    users = load_users()
+    user_data = users.get(user["phone"], {})
+    favorites = user_data.get("favorites", [])
+    meditations_data = load_meditations()
+
+    category = None
+    for cat in meditations_data.get("categories", []):
+        if cat["id"] == category_id:
+            category = cat
+            break
+
+    if not category:
+        return redirect(url_for("categories"))
+
+    category_meditations = [
+        m for m in meditations_data.get("meditations", [])
+        if m["category_id"] == category_id
+    ]
+
+    return render_template(
+        "category.html",
+        user=user,
+        favorites=favorites,
+        category=category,
+        meditations=category_meditations,
+    )
+
+
+@app.route("/meditation/<meditation_id>")
+def meditation_view(meditation_id):
+    """Детальный экран медитации."""
+    user = session.get("user")
+    if not user:
+        return redirect(url_for("index", error="Сначала войдите в систему."))
+
+    users = load_users()
+    user_data = users.get(user["phone"], {})
+    favorites = user_data.get("favorites", [])
+    meditations_data = load_meditations()
+
+    meditation = None
+    for m in meditations_data.get("meditations", []):
+        if m["id"] == meditation_id:
+            meditation = m
+            break
+
+    if not meditation:
+        return redirect(url_for("categories"))
+
+    # Находим категорию для кнопки «Назад»
+    category = None
+    for cat in meditations_data.get("categories", []):
+        if cat["id"] == meditation.get("category_id"):
+            category = cat
+            break
+
+    return render_template(
+        "meditation.html",
+        user=user,
+        favorites=favorites,
+        meditation=meditation,
+        category=category,
+    )
+
+
+@app.route("/favorites")
+def favorites_view():
+    """Избранные медитации."""
+    user = session.get("user")
+    if not user:
+        return redirect(url_for("index", error="Сначала войдите в систему."))
+
+    users = load_users()
+    user_data = users.get(user["phone"], {})
+    favorites = user_data.get("favorites", [])
+    meditations_data = load_meditations()
+
+    favorite_meditations = [
+        m for m in meditations_data.get("meditations", [])
+        if m["id"] in favorites
+    ]
+
+    return render_template(
+        "favorites.html",
+        user=user,
+        favorites=favorites,
+        meditations=favorite_meditations,
+    )
+
+
+@app.route("/api/toggle-favorite/<meditation_id>", methods=["POST"])
+def toggle_favorite(meditation_id):
+    """Добавляет/убирает медитацию из избранного."""
+    user = session.get("user")
+    if not user:
+        return {"status": "error", "message": "Не авторизован"}, 401
+
+    users = load_users()
+    user_data = users.get(user["phone"])
+    if not user_data:
+        return {"status": "error", "message": "Пользователь не найден"}, 404
+
+    favorites = user_data.get("favorites", [])
+    if meditation_id in favorites:
+        favorites.remove(meditation_id)
+        action = "removed"
+    else:
+        favorites.append(meditation_id)
+        action = "added"
+
+    user_data["favorites"] = favorites
+    save_users(users)
+
+    return {"status": "ok", "action": action, "favorites": favorites}
 
 
 @app.route("/logout")
@@ -244,7 +413,7 @@ def onboarding_step(step):
 
     # Если онбординг уже пройден — сразу на главную
     if onboarding.get("completed", False):
-        return redirect(url_for("welcome"))
+        return redirect(url_for("home"))
 
     if step not in (1, 2, 3):
         return redirect(url_for("onboarding_step", step=1))
@@ -288,7 +457,7 @@ def onboarding_save():
         onboarding["completed"] = True
         user_data["onboarding"] = onboarding
         save_users(users)
-        return redirect(url_for("welcome"))
+        return redirect(url_for("home"))
 
     # Шаг 1: цели (множественный выбор)
     if step == 1:
@@ -315,7 +484,7 @@ def onboarding_save():
         onboarding["completed"] = True
         user_data["onboarding"] = onboarding
         save_users(users)
-        return redirect(url_for("welcome"))
+        return redirect(url_for("home"))
 
     return redirect(url_for("onboarding_step", step=1))
 

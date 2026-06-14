@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENSUS — Избранное</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@400;500;700&family=Poppins:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="app-body">
+    {% include 'sidebar.html' %}
+    <main class="app-main">
+        <h1 class="page-heading">Избранное</h1>
+
+        {% if meditations %}
+        <div class="meditations-list">
+            {% for m in meditations %}
+            <div class="meditation-card" data-id="{{ m.id }}">
+                <a href="{{ url_for('meditation_view', meditation_id=m.id) }}" class="meditation-card-main">
+                    <span class="meditation-card-title">{{ m.title }}</span>
+                    <span class="meditation-card-duration">{{ m.duration }}</span>
+                </a>
+                <div class="meditation-card-actions">
+                    <button class="fav-btn fav-active" data-id="{{ m.id }}" title="Убрать из избранного">
+                        ❤
+                    </button>
+                    <button class="play-btn" data-id="{{ m.id }}"
+                            data-title="{{ m.title }}"
+                            data-duration="{{ m.duration_sec }}" title="Play">
+                        ▶
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <span class="empty-icon">♡</span>
+            <p class="empty-text">У вас пока нет избранных медитаций.</p>
+            <a href="{{ url_for('categories') }}" class="btn btn-primary">Перейти к медитациям</a>
+        </div>
+        {% endif %}
+    </main>
+    {% include 'player.html' %}
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

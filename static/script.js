@@ -263,4 +263,250 @@
       });
     });
   }
+
+  // ============================================================
+  //   Аудио-плеер
+  // ============================================================
+
+  var audioPlayer = document.getElementById('audioPlayer');
+  var audioEl = document.getElementById('playerAudio');
+  var playerTitle = document.getElementById('playerTitle');
+  var playerDuration = document.getElementById('playerDuration');
+  var playerPlayBtn = document.getElementById('playerPlay');
+  var playerProgress = document.getElementById('playerProgress');
+  var playerPrev = document.getElementById('playerPrev');
+  var playerNext = document.getElementById('playerNext');
+
+  var trackQueue = [];
+  var currentTrackIndex = -1;
+  var isPlaying = false;
+
+  // Восстановление состояния плеера из sessionStorage (не сбрасывается при навигации)
+  function loadPlayerState() {
+    var saved = sessionStorage.getItem('meditation_player');
+    if (saved) {
+      try {
+        var state = JSON.parse(saved);
+        trackQueue = state.trackQueue || [];
+        currentTrackIndex = state.currentTrackIndex;
+        // currentTime не восстанавливаем, т.к. аудио-элемент пересоздаётся при навигации
+        if (trackQueue.length > 0 && typeof currentTrackIndex === 'number' && currentTrackIndex >= 0) {
+          showPlayer(true);
+          loadTrack(currentTrackIndex, false);
+        }
+      } catch (e) {
+        resetPlayerState();
+      }
+    }
+  }
+
+  function savePlayerState() {
+    var state = {
+      trackQueue: trackQueue,
+      currentTrackIndex: currentTrackIndex
+    };
+    sessionStorage.setItem('meditation_player', JSON.stringify(state));
+  }
+
+  function resetPlayerState() {
+    trackQueue = [];
+    currentTrackIndex = -1;
+    isPlaying = false;
+    sessionStorage.removeItem('meditation_player');
+    if (audioEl) {
+      audioEl.pause();
+      audioEl.src = '';
+    }
+    showPlayer(false);
+  }
+
+  function showPlayer(visible) {
+    if (audioPlayer) {
+      audioPlayer.style.display = visible ? 'flex' : 'none';
+    }
+  }
+
+  function loadTrack(index, autoPlay) {
+    if (index < 0 || index >= trackQueue.length) return;
+    currentTrackIndex = index;
+    var track = trackQueue[index];
+
+    if (playerTitle) playerTitle.textContent = track.title;
+    if (playerDuration) playerDuration.textContent = formatTime(track.duration);
+    if (playerProgress) playerProgress.value = 0;
+
+    // Генерируем тихий аудио-файл как заглушку для демонстрации
+    if (audioEl) {
+      audioEl.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+      audioEl.load();
+      if (autoPlay) {
+        audioEl.play().then(function () {
+          isPlaying = true;
+          updatePlayBtn();
+        }).catch(function () {});
+      }
+    }
+
+    savePlayerState();
+    updatePlayBtn();
+  }
+
+  function updatePlayBtn() {
+    if (!playerPlayBtn) return;
+    playerPlayBtn.textContent = isPlaying ? '⏸' : '▶';
+  }
+
+  function formatTime(seconds) {
+    var m = Math.floor(seconds / 60);
+    var s = seconds % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function togglePlay() {
+    if (!audioEl || currentTrackIndex < 0) return;
+    if (isPlaying) {
+      audioEl.pause();
+      isPlaying = false;
+    } else {
+      audioEl.play().then(function () {
+        isPlaying = true;
+      }).catch(function () {
+        isPlaying = false;
+      });
+    }
+    updatePlayBtn();
+  }
+
+  function playNext() {
+    if (currentTrackIndex < trackQueue.length - 1) {
+      loadTrack(currentTrackIndex + 1, isPlaying);
+    }
+  }
+
+  function playPrev() {
+    if (currentTrackIndex > 0) {
+      loadTrack(currentTrackIndex - 1, isPlaying);
+    }
+  }
+
+  // Обработчики плеера
+  if (playerPlayBtn) {
+    playerPlayBtn.addEventListener('click', togglePlay);
+  }
+  if (playerPrev) {
+    playerPrev.addEventListener('click', playPrev);
+  }
+  if (playerNext) {
+    playerNext.addEventListener('click', playNext);
+  }
+  if (playerProgress) {
+    playerProgress.addEventListener('input', function () {
+      if (audioEl && audioEl.duration) {
+        audioEl.currentTime = (playerProgress.value / 100) * audioEl.duration;
+      }
+    });
+  }
+  if (audioEl) {
+    audioEl.addEventListener('timeupdate', function () {
+      if (audioEl.duration && playerProgress) {
+        playerProgress.value = (audioEl.currentTime / audioEl.duration) * 100;
+      }
+    });
+    audioEl.addEventListener('ended', function () {
+      isPlaying = false;
+      updatePlayBtn();
+      playNext();
+    });
+    audioEl.addEventListener('play', function () {
+      isPlaying = true;
+      updatePlayBtn();
+    });
+    audioEl.addEventListener('pause', function () {
+      isPlaying = false;
+      updatePlayBtn();
+    });
+  }
+
+  // --- Обработчики кнопок Play ---
+  function attachPlayHandlers() {
+    var playBtns = document.querySelectorAll('.play-btn');
+    playBtns.forEach(function (btn) {
+      // Убираем старый обработчик через замену клона
+      var clone = btn.cloneNode(true);
+      btn.parentNode.replaceChild(clone, btn);
+
+      clone.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var id = this.getAttribute('data-id');
+        var title = this.getAttribute('data-title');
+        var duration = parseInt(this.getAttribute('data-duration'), 10) || 0;
+
+        // Добавляем в очередь и начинаем играть
+        trackQueue = [{
+          id: id,
+          title: title,
+          duration: duration
+        }];
+        loadTrack(0, true);
+        showPlayer(true);
+      });
+    });
+  }
+
+  // --- Обработчики Избранного ---
+  function attachFavHandlers() {
+    var favBtns = document.querySelectorAll('.fav-btn');
+    favBtns.forEach(function (btn) {
+      var clone = btn.cloneNode(true);
+      btn.parentNode.replaceChild(clone, btn);
+
+      clone.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var id = this.getAttribute('data-id');
+        var self = this;
+
+        fetch('/api/toggle-favorite/' + encodeURIComponent(id), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data.status === 'ok') {
+            if (data.action === 'added') {
+              self.classList.add('fav-active');
+              self.innerHTML = self.innerHTML.indexOf('❤') >= 0 ? '❤' : '❤';
+            } else {
+              self.classList.remove('fav-active');
+              self.innerHTML = '♡';
+            }
+            // Обновить fav-btn-large на этой же странице
+            var largeBtn = document.querySelector('.fav-btn-large[data-id="' + id + '"]');
+            if (largeBtn) {
+              if (data.action === 'added') {
+                largeBtn.classList.add('fav-active');
+                largeBtn.innerHTML = '❤ В избранном';
+              } else {
+                largeBtn.classList.remove('fav-active');
+                largeBtn.innerHTML = '♡ Добавить в избранное';
+              }
+            }
+            // На странице избранного — перезагрузка после удаления
+            if (data.action === 'removed' && window.location.pathname === '/favorites') {
+              location.reload();
+            }
+          }
+        });
+      });
+    });
+  }
+
+  // --- Инициализация на DOMContentLoaded ---
+  document.addEventListener('DOMContentLoaded', function () {
+    loadPlayerState();
+    attachPlayHandlers();
+    attachFavHandlers();
+  });
+
 })();

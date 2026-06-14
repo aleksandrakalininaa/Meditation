@@ -1,0 +1,146 @@
+{
+  "categories": [
+    {
+      "id": "daily",
+      "name": "Ежедневные медитации",
+      "icon": "sun",
+      "description": "Медитации на каждый день"
+    },
+    {
+      "id": "sleep",
+      "name": "Сон",
+      "icon": "moon",
+      "description": "Медитации для улучшения сна"
+    },
+    {
+      "id": "stress",
+      "name": "Стресс",
+      "icon": "leaf",
+      "description": "Снятие стресса и напряжения"
+    },
+    {
+      "id": "focus",
+      "name": "Концентрация",
+      "icon": "target",
+      "description": "Развитие внимания и фокуса"
+    },
+    {
+      "id": "morning",
+      "name": "Утренние",
+      "icon": "coffee",
+      "description": "Начало дня с осознанности"
+    },
+    {
+      "id": "body",
+      "name": "Телесные практики",
+      "icon": "heart",
+      "description": "Йога-нидра и сканирование тела"
+    }
+  ],
+  "meditations": [
+    {
+      "id": "m1",
+      "category_id": "daily",
+      "title": "Утреннее пробуждение",
+      "duration": "10 мин",
+      "duration_sec": 600,
+      "description": "Начните день с осознанности и спокойствия. Эта медитация поможет вам проснуться и настроиться на продуктивный день."
+    },
+    {
+      "id": "m2",
+      "category_id": "daily",
+      "title": "Вечернее расслабление",
+      "duration": "15 мин",
+      "duration_sec": 900,
+      "description": "Отпустите дневное напряжение и подготовьтесь к глубокому сну."
+    },
+    {
+      "id": "m3",
+      "category_id": "daily",
+      "title": "Дыхание осознанности",
+      "duration": "5 мин",
+      "duration_sec": 300,
+      "description": "Простая дыхательная практика для возвращения в настоящий момент."
+    },
+    {
+      "id": "m4",
+      "category_id": "sleep",
+      "title": "Погружение в сон",
+      "duration": "20 мин",
+      "duration_sec": 1200,
+      "description": "Направляемая медитация для мягкого и спокойного засыпания."
+    },
+    {
+      "id": "m5",
+      "category_id": "sleep",
+      "title": "Сканирование тела",
+      "duration": "15 мин",
+      "duration_sec": 900,
+      "description": "Расслабьте каждую часть тела и отпустите напряжение перед сном."
+    },
+    {
+      "id": "m6",
+      "category_id": "stress",
+      "title": "Снятие напряжения",
+      "duration": "10 мин",
+      "duration_sec": 600,
+      "description": "Быстрое снятие накопленного стресса с помощью дыхания и визуализации."
+    },
+    {
+      "id": "m7",
+      "category_id": "stress",
+      "title": "Принятие эмоций",
+      "duration": "12 мин",
+      "duration_sec": 720,
+      "description": "Научитесь принимать сложные эмоции без сопротивления."
+    },
+    {
+      "id": "m8",
+      "category_id": "focus",
+      "title": "Фокус на дыхании",
+      "duration": "8 мин",
+      "duration_sec": 480,
+      "description": "Классическая практика концентрации на дыхании для улучшения фокуса."
+    },
+    {
+      "id": "m9",
+      "category_id": "focus",
+      "title": "Однонаправленное внимание",
+      "duration": "15 мин",
+      "duration_sec": 900,
+      "description": "Тренировка удержания внимания на одном объекте."
+    },
+    {
+      "id": "m10",
+      "category_id": "morning",
+      "title": "Благодарность",
+      "duration": "5 мин",
+      "duration_sec": 300,
+      "description": "Начните утро с чувством благодарности за новый день."
+    },
+    {
+      "id": "m11",
+      "category_id": "morning",
+      "title": "Намерение дня",
+      "duration": "7 мин",
+      "duration_sec": 420,
+      "description": "Сформулируйте намерение на предстоящий день."
+    },
+    {
+      "id": "m12",
+      "category_id": "body",
+      "title": "Йога-нидра",
+      "duration": "25 мин",
+      "duration_sec": 1500,
+      "description": "Глубокое расслабление через осознанное прохождение по телу."
+    },
+    {
+      "id": "m13",
+      "category_id": "body",
+      "title": "Осознанная ходьба",
+      "duration": "15 мин",
+      "duration_sec": 900,
+      "description": "Медитация в движении — практика осознанной ходьбы."
+    }
+  ]
+}

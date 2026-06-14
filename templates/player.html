@@ -1,0 +1,15 @@
+<div class="audio-player" id="audioPlayer" style="display: none;">
+    <div class="player-info">
+        <span class="player-title" id="playerTitle">—</span>
+        <span class="player-duration" id="playerDuration">00:00</span>
+    </div>
+    <div class="player-controls">
+        <button class="player-btn" id="playerPrev" title="Предыдущий">⏮</button>
+        <button class="player-btn player-btn-play" id="playerPlay" title="Play">▶</button>
+        <button class="player-btn" id="playerNext" title="Следующий">⏭</button>
+    </div>
+    <div class="player-progress-container">
+        <input type="range" class="player-progress" id="playerProgress" min="0" max="100" value="0">
+    </div>
+    <audio id="playerAudio" preload="none"></audio>
+</div>
