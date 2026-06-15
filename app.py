@@ -329,14 +329,22 @@ def meditation_view(meditation_id):
             category = cat
             break
 
-    # Формируем список медитаций категории для навигации «Назад / Вперёд»
-    category_meditations = [
-        m for m in meditations_data.get("meditations", [])
-        if m["category_id"] == meditation.get("category_id")
-    ]
-    current_index = next((i for i, m in enumerate(category_meditations) if m["id"] == meditation_id), -1)
-    prev_meditation = category_meditations[current_index - 1] if current_index > 0 else None
-    next_meditation = category_meditations[current_index + 1] if current_index < len(category_meditations) - 1 else None
+    # Определяем источник (категория или избранное) и плейлист
+    source = request.args.get("source", "category")
+    if source == "favorites":
+        all_m = {m["id"]: m for m in meditations_data.get("meditations", [])}
+        playlist = [all_m[mid] for mid in reversed(favorites) if mid in all_m]
+        back_url = url_for("favorites_view")
+    else:
+        playlist = [
+            m for m in meditations_data.get("meditations", [])
+            if m["category_id"] == meditation.get("category_id")
+        ]
+        back_url = url_for("category_view", category_id=category["id"]) if category else url_for("categories")
+
+    current_index = next((i for i, m in enumerate(playlist) if m["id"] == meditation_id), -1)
+    prev_meditation = playlist[current_index - 1] if current_index > 0 else None
+    next_meditation = playlist[current_index + 1] if current_index < len(playlist) - 1 else None
 
     return render_template(
         "meditation.html",
@@ -344,9 +352,11 @@ def meditation_view(meditation_id):
         favorites=favorites,
         meditation=meditation,
         category=category,
-        category_meditations=category_meditations,
+        category_meditations=playlist,
         prev_meditation=prev_meditation,
         next_meditation=next_meditation,
+        source=source,
+        back_url=back_url,
     )
 
 
@@ -362,9 +372,12 @@ def favorites_view():
     favorites = user_data.get("favorites", [])
     meditations_data = load_meditations()
 
+    all_meditations = {m["id"]: m for m in meditations_data.get("meditations", [])}
+
+    # Сортируем: более новые сверху (в порядке добавления, reversed)
     favorite_meditations = [
-        m for m in meditations_data.get("meditations", [])
-        if m["id"] in favorites
+        all_meditations[mid] for mid in reversed(favorites)
+        if mid in all_meditations
     ]
 
     return render_template(

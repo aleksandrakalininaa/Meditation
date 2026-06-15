@@ -13,7 +13,7 @@
     {% include 'sidebar.html' %}
     <main class="app-main">
         <!-- Кнопка «Назад» к списку категории -->
-        <a href="{{ url_for('category_view', category_id=category.id) if category else url_for('categories') }}" class="back-btn">&larr; Назад</a>
+        <a href="{{ back_url }}" class="back-btn">&larr; Назад</a>
 
         <div class="player-detail">
             <!-- Иконка медитации -->
@@ -71,6 +71,7 @@
     <!-- Данные текущей медитации -->
     <script>
     window.CURRENT_MEDITATION_ID = "{{ meditation.id }}";
+    window.SOURCE_PARAM = "{{ source }}";
     </script>
 
     <script src="{{ url_for('static', filename='script.js') }}"></script>

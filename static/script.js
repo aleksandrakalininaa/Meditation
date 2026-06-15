@@ -481,7 +481,116 @@
     attachFavHandlers();
     attachPlaylistHandlers();
     initDetailPlayer();
+    initFavMenuHandlers();
   });
+
+  // ============================================================
+  //   Выпадающее меню в избранном
+  // ============================================================
+
+  function initFavMenuHandlers() {
+    // Открытие/закрытие меню по кнопке ☰
+    var menuBtns = document.querySelectorAll('.track-menu-btn');
+    menuBtns.forEach(function (btn) {
+      var clone = btn.cloneNode(true);
+      btn.parentNode.replaceChild(clone, btn);
+      clone.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var wrapper = this.closest('.fav-menu-wrapper');
+        if (!wrapper) return;
+        var dropdown = wrapper.querySelector('.fav-dropdown');
+        if (!dropdown) return;
+        // Закрыть все другие
+        document.querySelectorAll('.fav-dropdown.show').forEach(function (d) {
+          if (d !== dropdown) d.classList.remove('show');
+        });
+        dropdown.classList.toggle('show');
+      });
+    });
+
+    // Кнопка «Удалить из избранного»
+    var removeBtns = document.querySelectorAll('.fav-dropdown-item[data-action="remove-fav"]');
+    removeBtns.forEach(function (btn) {
+      var clone = btn.cloneNode(true);
+      btn.parentNode.replaceChild(clone, btn);
+      clone.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var id = this.getAttribute('data-id');
+        var self = this;
+        fetch('/api/toggle-favorite/' + encodeURIComponent(id), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data.status === 'ok' && data.action === 'removed') {
+            // Удалить строку из DOM
+            var row = self.closest('.meditation-track-row');
+            if (row) {
+              row.style.transition = 'opacity 0.3s';
+              row.style.opacity = '0';
+              setTimeout(function () {
+                row.remove();
+                // Если список пуст — показать empty state
+                var list = document.querySelector('.meditations-list-full');
+                if (list && list.querySelectorAll('.meditation-track-row').length === 0) {
+                  location.reload();
+                }
+              }, 300);
+            }
+            // Синхронизировать сердечки на других страницах
+            syncFavState(id, false);
+          }
+        });
+      });
+    });
+
+    // Закрытие меню при клике вне
+    document.addEventListener('click', function () {
+      document.querySelectorAll('.fav-dropdown.show').forEach(function (d) {
+        d.classList.remove('show');
+      });
+    });
+  }
+
+  /**
+   * Синхронизирует состояние сердечка во всех видимых элементах.
+   */
+  function syncFavState(id, isFav) {
+    // На детальном экране
+    var detailFav = document.getElementById('favBtnDetail');
+    if (detailFav && detailFav.getAttribute('data-id') === id) {
+      if (isFav) {
+        detailFav.classList.add('fav-active');
+        detailFav.innerHTML = '❤️';
+      } else {
+        detailFav.classList.remove('fav-active');
+        detailFav.innerHTML = '🤍';
+      }
+    }
+    // В списках медитаций
+    document.querySelectorAll('.fav-btn[data-id="' + id + '"]').forEach(function (btn) {
+      if (isFav) {
+        btn.classList.add('fav-active');
+        btn.innerHTML = '❤️';
+      } else {
+        btn.classList.remove('fav-active');
+        btn.innerHTML = '🤍';
+      }
+    });
+    // В саундбаре
+    if (playerFavBtn && currentTrackId === id) {
+      if (isFav) {
+        playerFavBtn.classList.add('fav-active');
+        playerFavBtn.textContent = '❤️';
+      } else {
+        playerFavBtn.classList.remove('fav-active');
+        playerFavBtn.textContent = '🤍';
+      }
+    }
+  }
 
   // ============================================================
   //   Детальный плеер (страница meditation.html)
@@ -536,7 +645,9 @@
       prevBtn.addEventListener('click', function () {
         if (detailCurrentIndex > 0) {
           saveDetailState(detailPlaylist[detailCurrentIndex - 1].id);
-          window.location.href = '/meditation/' + encodeURIComponent(detailPlaylist[detailCurrentIndex - 1].id);
+          var nextUrl = '/meditation/' + encodeURIComponent(detailPlaylist[detailCurrentIndex - 1].id);
+          if (window.SOURCE_PARAM) nextUrl += '?source=' + window.SOURCE_PARAM;
+          window.location.href = nextUrl;
         }
       });
     }
@@ -545,7 +656,9 @@
       nextBtn.addEventListener('click', function () {
         if (detailCurrentIndex < detailPlaylist.length - 1) {
           saveDetailState(detailPlaylist[detailCurrentIndex + 1].id);
-          window.location.href = '/meditation/' + encodeURIComponent(detailPlaylist[detailCurrentIndex + 1].id);
+          var nextUrl = '/meditation/' + encodeURIComponent(detailPlaylist[detailCurrentIndex + 1].id);
+          if (window.SOURCE_PARAM) nextUrl += '?source=' + window.SOURCE_PARAM;
+          window.location.href = nextUrl;
         }
       });
     }

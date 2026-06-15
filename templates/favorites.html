@@ -15,21 +15,31 @@
         <h1 class="page-heading">Избранное</h1>
 
         {% if meditations %}
-        <div class="meditations-list">
+        <div class="meditations-list-full">
             {% for m in meditations %}
-            <div class="meditation-card" data-id="{{ m.id }}">
-                <a href="{{ url_for('meditation_view', meditation_id=m.id) }}" class="meditation-card-main">
-                    <span class="meditation-card-title">{{ m.title }}</span>
-                    <span class="meditation-card-duration">{{ m.duration }}</span>
+            <div class="meditation-track-row" data-id="{{ m.id }}">
+                <button class="track-play-btn" data-id="{{ m.id }}"
+                        data-title="{{ m.title }}"
+                        data-duration="{{ m.duration_sec }}" title="Play">
+                    ▶
+                </button>
+                <a href="{{ url_for('meditation_view', meditation_id=m.id, source='favorites') }}" class="track-info">
+                    <span class="track-emoji">{{ m.get('emoji', '🧘') }}</span>
+                    <span class="track-title">{{ m.title }}</span>
                 </a>
-                <div class="meditation-card-actions">
+                <span class="track-duration">{{ m.duration }}</span>
+                <div class="track-actions">
+                    <!-- Выпадающее меню -->
+                    <div class="fav-menu-wrapper">
+                        <button class="track-menu-btn" data-id="{{ m.id }}" title="Действия">☰</button>
+                        <div class="fav-dropdown" id="dropdown-{{ m.id }}">
+                            <button class="fav-dropdown-item" data-id="{{ m.id }}" data-action="remove-fav">
+                                Удалить из избранного
+                            </button>
+                        </div>
+                    </div>
                     <button class="fav-btn fav-active" data-id="{{ m.id }}" title="Убрать из избранного">
                         ❤️
-                    </button>
-                    <button class="play-btn" data-id="{{ m.id }}"
-                            data-title="{{ m.title }}"
-                            data-duration="{{ m.duration_sec }}" title="Play">
-                        ▶
                     </button>
                 </div>
             </div>
