@@ -12,26 +12,63 @@
 <body class="app-body">
     {% include 'sidebar.html' %}
     <main class="app-main">
+        <!-- Кнопка «Назад» к списку категории -->
         <a href="{{ url_for('category_view', category_id=category.id) if category else url_for('categories') }}" class="back-btn">&larr; Назад</a>
-        <h1 class="page-heading">{{ meditation.title }}</h1>
 
-        <div class="meditation-detail">
-            <p class="meditation-detail-duration">⏱ {{ meditation.duration }}</p>
+        <div class="player-detail">
+            <!-- Информация о медитации -->
+            <h1 class="page-heading player-detail-title">{{ meditation.title }}</h1>
             <p class="meditation-detail-desc">{{ meditation.description }}</p>
-            <div class="meditation-detail-actions">
-                <button class="play-btn play-btn-large" data-id="{{ meditation.id }}"
-                        data-title="{{ meditation.title }}"
-                        data-duration="{{ meditation.duration_sec }}" title="Play">
-                    ▶ Прослушать
+
+            <!-- Прогресс-бар с временем -->
+            <div class="player-detail-progress-section">
+                <div class="player-detail-time-row">
+                    <span class="player-detail-time" id="playerCurrentTime">00:00</span>
+                    <span class="player-detail-time" id="playerTotalTime">{{ meditation.duration }}</span>
+                </div>
+                <input type="range" class="player-detail-progress" id="playerProgressDetail" min="0" max="100" value="0">
+            </div>
+
+            <!-- Основные кнопки управления -->
+            <div class="player-detail-controls">
+                <button class="player-detail-nav-btn" id="playerPrevDetail" title="Предыдущая" {% if not prev_meditation %}disabled{% endif %}>
+                    ⏮
                 </button>
-                <button class="fav-btn fav-btn-large {% if meditation.id in favorites %}fav-active{% endif %}"
-                        data-id="{{ meditation.id }}" title="Избранное">
-                    {% if meditation.id in favorites %}❤ В избранном{% else %}♡ Добавить в избранное{% endif %}
+                <button class="player-detail-play-btn" id="playerPlayDetail" title="Play">
+                    ▶
+                </button>
+                <button class="player-detail-nav-btn" id="playerNextDetail" title="Следующая" {% if not next_meditation %}disabled{% endif %}>
+                    ⏭
+                </button>
+            </div>
+
+            <!-- Дополнительные действия -->
+            <div class="player-detail-actions">
+                <button class="player-detail-fav-btn {% if meditation.id in favorites %}fav-active{% endif %}"
+                        id="favBtnDetail" data-id="{{ meditation.id }}" title="Избранное">
+                    {% if meditation.id in favorites %}
+                    ❤
+                    {% else %}
+                    🤍
+                    {% endif %}
                 </button>
             </div>
         </div>
     </main>
-    {% include 'player.html' %}
+
+    <!-- Скрытый аудио-элемент -->
+    <audio id="playerAudio" preload="none"></audio>
+
+    <!-- Данные плейлиста для JS -->
+    <script id="playlistData" type="application/json">
+    {{ category_meditations | tojson | safe }}
+    </script>
+
+    <!-- Данные текущей медитации -->
+    <script>
+    window.CURRENT_MEDITATION_ID = "{{ meditation.id }}";
+    </script>
+
     <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>

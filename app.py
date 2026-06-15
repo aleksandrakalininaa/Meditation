@@ -329,12 +329,24 @@ def meditation_view(meditation_id):
             category = cat
             break
 
+    # Формируем список медитаций категории для навигации «Назад / Вперёд»
+    category_meditations = [
+        m for m in meditations_data.get("meditations", [])
+        if m["category_id"] == meditation.get("category_id")
+    ]
+    current_index = next((i for i, m in enumerate(category_meditations) if m["id"] == meditation_id), -1)
+    prev_meditation = category_meditations[current_index - 1] if current_index > 0 else None
+    next_meditation = category_meditations[current_index + 1] if current_index < len(category_meditations) - 1 else None
+
     return render_template(
         "meditation.html",
         user=user,
         favorites=favorites,
         meditation=meditation,
         category=category,
+        category_meditations=category_meditations,
+        prev_meditation=prev_meditation,
+        next_meditation=next_meditation,
     )
 
 

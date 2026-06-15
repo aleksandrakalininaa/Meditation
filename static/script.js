@@ -507,6 +507,226 @@
     loadPlayerState();
     attachPlayHandlers();
     attachFavHandlers();
+    initDetailPlayer();
   });
+
+  // ============================================================
+  //   Детальный плеер (страница meditation.html)
+  // ============================================================
+
+  var detailPlaylist = [];
+  var detailCurrentIndex = -1;
+  var isDetailPlaying = false;
+
+  function initDetailPlayer() {
+    var playBtn = document.getElementById('playerPlayDetail');
+    var prevBtn = document.getElementById('playerPrevDetail');
+    var nextBtn = document.getElementById('playerNextDetail');
+    var progressBar = document.getElementById('playerProgressDetail');
+    var currentTimeEl = document.getElementById('playerCurrentTime');
+    var favBtn = document.getElementById('favBtnDetail');
+
+    if (!playBtn) return; // Не страница детального плеера
+
+    // Загружаем плейлист из JSON в DOM
+    var playlistEl = document.getElementById('playlistData');
+
+    if (playlistEl) {
+      try {
+        detailPlaylist = JSON.parse(playlistEl.textContent);
+      } catch (e) {
+        detailPlaylist = [];
+      }
+    }
+
+    // Находим индекс текущей медитации
+    var currentId = window.CURRENT_MEDITATION_ID;
+    for (var i = 0; i < detailPlaylist.length; i++) {
+      if (detailPlaylist[i].id === currentId) {
+        detailCurrentIndex = i;
+        break;
+      }
+    }
+
+    isDetailPlaying = tryRestoreDetailState();
+
+    // Инициализация прогресс-бара из sessionStorage
+    if (isDetailPlaying && audioEl && audioEl.src && audioEl.duration) {
+      var savedTime = sessionStorage.getItem('meditation_player_currentTime');
+      if (savedTime) {
+        audioEl.currentTime = parseFloat(savedTime);
+      }
+    }
+
+    // Play / Pause
+    if (playBtn) {
+      playBtn.addEventListener('click', function () {
+        if (isDetailPlaying) {
+          audioEl.pause();
+        } else {
+          // Если трек ещё не загружен, загружаем
+          if (!audioEl.src || audioEl.src === window.location.href || audioEl.src === '') {
+            loadDetailTrack(detailCurrentIndex);
+          }
+          audioEl.play().then(function () {
+            isDetailPlaying = true;
+            updateDetailPlayBtn();
+          }).catch(function () {
+            isDetailPlaying = false;
+            updateDetailPlayBtn();
+          });
+        }
+      });
+    }
+
+    // Предыдущий трек — переход на страницу
+    if (prevBtn) {
+      prevBtn.addEventListener('click', function () {
+        if (detailCurrentIndex > 0) {
+          saveDetailState(detailPlaylist[detailCurrentIndex - 1].id);
+          window.location.href = '/meditation/' + encodeURIComponent(detailPlaylist[detailCurrentIndex - 1].id);
+        }
+      });
+    }
+
+    // Следующий трек — переход на страницу
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () {
+        if (detailCurrentIndex < detailPlaylist.length - 1) {
+          saveDetailState(detailPlaylist[detailCurrentIndex + 1].id);
+          window.location.href = '/meditation/' + encodeURIComponent(detailPlaylist[detailCurrentIndex + 1].id);
+        }
+      });
+    }
+
+    // Прогресс-бар
+    if (progressBar) {
+      progressBar.addEventListener('input', function () {
+        if (audioEl && audioEl.duration) {
+          audioEl.currentTime = (progressBar.value / 100) * audioEl.duration;
+          updateDetailCurrentTime();
+        }
+      });
+    }
+
+    // Избранное
+    if (favBtn) {
+      favBtn.addEventListener('click', function () {
+        var id = this.getAttribute('data-id');
+        var self = this;
+        fetch('/api/toggle-favorite/' + encodeURIComponent(id), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data.status === 'ok') {
+            if (data.action === 'added') {
+              self.classList.add('fav-active');
+              self.innerHTML = '❤';
+            } else {
+              self.classList.remove('fav-active');
+              self.innerHTML = '🤍';
+            }
+          }
+        });
+      });
+    }
+
+    // Синхронизация audio событий с детальным плеером
+    if (audioEl) {
+      audioEl.addEventListener('timeupdate', function () {
+        if (audioEl.duration && progressBar) {
+          var pct = (audioEl.currentTime / audioEl.duration) * 100;
+          progressBar.value = pct;
+          updateDetailCurrentTime();
+        }
+        // Сохраняем currentTime в sessionStorage
+        sessionStorage.setItem('meditation_player_currentTime', audioEl.currentTime);
+      });
+
+      audioEl.addEventListener('play', function () {
+        isDetailPlaying = true;
+        updateDetailPlayBtn();
+      });
+
+      audioEl.addEventListener('pause', function () {
+        isDetailPlaying = false;
+        updateDetailPlayBtn();
+      });
+
+      audioEl.addEventListener('ended', function () {
+        isDetailPlaying = false;
+        updateDetailPlayBtn();
+        // Автопереход к следующей
+        if (detailCurrentIndex < detailPlaylist.length - 1) {
+          saveDetailState(detailPlaylist[detailCurrentIndex + 1].id);
+          window.location.href = '/meditation/' + encodeURIComponent(detailPlaylist[detailCurrentIndex + 1].id);
+        }
+      });
+    }
+
+    function updateDetailPlayBtn() {
+      if (!playBtn) return;
+      playBtn.textContent = isDetailPlaying ? '⏸' : '▶';
+    }
+
+    function updateDetailCurrentTime() {
+      if (currentTimeEl && audioEl && audioEl.duration) {
+        currentTimeEl.textContent = formatTime(Math.floor(audioEl.currentTime));
+      }
+    }
+  }
+
+  /**
+   * Загружает трек в audio элемент.
+   */
+  function loadDetailTrack(index) {
+    if (index < 0 || index >= detailPlaylist.length) return;
+    // Генерируем демо-аудио (заглушка)
+    if (audioEl) {
+      audioEl.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+      audioEl.load();
+    }
+  }
+
+  /**
+   * Пытается восстановить состояние плеера при переходе между страницами медитаций.
+   */
+  function tryRestoreDetailState() {
+    var saved = sessionStorage.getItem('meditation_player_detail');
+    if (saved) {
+      try {
+        var state = JSON.parse(saved);
+        var playlistId = detailPlaylist.map(function (m) { return m.id; }).join(',');
+        // Проверяем, что сохранённый плейлист совпадает
+        if (state.playlistId && state.playlistId === playlistId) {
+          // Продолжаем играть если перешли в этом же плейлисте
+          if (state.wasPlaying && audioEl) {
+            loadDetailTrack(detailCurrentIndex);
+            audioEl.play().then(function () {
+              return true;
+            }).catch(function () {});
+            return true;
+          }
+        }
+      } catch (e) {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  function saveDetailState(nextId) {
+    var state = {
+      playlistId: detailPlaylist.map(function (m) { return m.id; }).join(','),
+      wasPlaying: isDetailPlaying,
+      nextId: nextId
+    };
+    sessionStorage.setItem('meditation_player_detail', JSON.stringify(state));
+    if (audioEl && audioEl.currentTime) {
+      sessionStorage.setItem('meditation_player_currentTime', audioEl.currentTime);
+    }
+  }
 
 })();
