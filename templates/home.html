@@ -39,7 +39,7 @@
                     <span class="stat-label">Категорий</span>
                 </a>
                 <a href="{{ url_for('favorites_view') }}" class="stat-card stat-card-link">
-                    <span class="stat-icon">❤</span>
+                    <span class="stat-icon">❤️</span>
                     <span class="stat-number">{{ favorites|length }}</span>
                     <span class="stat-label">В избранном</span>
                 </a>
@@ -77,7 +77,7 @@
                 {% for cat in quick_categories %}
                 <a href="{{ url_for('category_view', category_id=cat.id) }}" class="quick-cat-card">
                     <span class="quick-cat-icon">
-                        {% if cat.icon == 'sun' %}☀{% elif cat.icon == 'moon' %}🌙{% elif cat.icon == 'leaf' %}🍃{% elif cat.icon == 'target' %}🎯{% elif cat.icon == 'coffee' %}☕{% elif cat.icon == 'heart' %}❤{% else %}🧘{% endif %}
+                        {% if cat.icon == 'sun' %}☀{% elif cat.icon == 'moon' %}🌙{% elif cat.icon == 'leaf' %}🍃{% elif cat.icon == 'target' %}🎯{% elif cat.icon == 'coffee' %}☕{% elif cat.icon == 'heart' %}❤️{% else %}🧘{% endif %}
                     </span>
                     <div class="quick-cat-info">
                         <span class="quick-cat-name">{{ cat.name }}</span>

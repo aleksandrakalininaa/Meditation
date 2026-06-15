@@ -17,7 +17,7 @@
             {% for cat in categories %}
             <a href="{{ url_for('category_view', category_id=cat.id) }}" class="category-card">
                 <span class="category-icon">
-                    {% if cat.icon == 'sun' %}☀{% elif cat.icon == 'moon' %}🌙{% elif cat.icon == 'leaf' %}🍃{% elif cat.icon == 'target' %}🎯{% elif cat.icon == 'coffee' %}☕{% elif cat.icon == 'heart' %}❤{% else %}🧘{% endif %}
+                    {% if cat.icon == 'sun' %}☀{% elif cat.icon == 'moon' %}🌙{% elif cat.icon == 'leaf' %}🍃{% elif cat.icon == 'target' %}🎯{% elif cat.icon == 'coffee' %}☕{% elif cat.icon == 'heart' %}❤️{% else %}🧘{% endif %}
                 </span>
                 <span class="category-name">{{ cat.name }}</span>
                 <span class="category-desc">{{ cat.description }}</span>

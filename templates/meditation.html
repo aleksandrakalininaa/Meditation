@@ -16,6 +16,9 @@
         <a href="{{ url_for('category_view', category_id=category.id) if category else url_for('categories') }}" class="back-btn">&larr; Назад</a>
 
         <div class="player-detail">
+            <!-- Иконка медитации -->
+            <div class="player-detail-emoji">{{ meditation.get('emoji', '🧘') }}</div>
+
             <!-- Информация о медитации -->
             <h1 class="page-heading player-detail-title">{{ meditation.title }}</h1>
             <p class="meditation-detail-desc">{{ meditation.description }}</p>
@@ -44,10 +47,11 @@
 
             <!-- Дополнительные действия -->
             <div class="player-detail-actions">
+                <button class="player-detail-plus-btn" id="plusBtnDetail" data-id="{{ meditation.id }}" title="Добавить в плейлист">+</button>
                 <button class="player-detail-fav-btn {% if meditation.id in favorites %}fav-active{% endif %}"
                         id="favBtnDetail" data-id="{{ meditation.id }}" title="Избранное">
                     {% if meditation.id in favorites %}
-                    ❤
+                    ❤️
                     {% else %}
                     🤍
                     {% endif %}
